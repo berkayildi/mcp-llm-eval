@@ -4,7 +4,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg?style=flat-square)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-> **Status:** stable. Used in CI gates by [`mcp-content-pipeline`](https://github.com/berkayildi/mcp-content-pipeline). Live benchmarks at [llmshot.vercel.app](https://llmshot.vercel.app).
+> **Status:** stable.
 
 A local **Model Context Protocol (MCP) server** that packages LLM evaluation gates as reusable CI/CD primitives. Run datasets against multiple models, score responses with an LLM-as-judge, and enforce quality thresholds — all through MCP tools that AI agents can call.
 
@@ -24,18 +24,6 @@ flowchart LR
 There's no unit test for LLM quality. Teams ship prompt changes, swap models, or update system prompts with no automated way to verify that output quality didn't regress. Manual spot-checking doesn't scale, and existing eval frameworks are heavy, opinionated, and hard to wire into CI/CD.
 
 **mcp-llm-eval** gives AI agents structured access to a lightweight eval pipeline. Instead of building custom scripts for every project, you define a dataset, point the agent at it, and get scored results with pass/fail gates — the same workflow whether you're testing locally or gating a deployment.
-
----
-
-## Role in ecosystem
-
-mcp-llm-eval is the evaluation engine for a small ecosystem of repos:
-
-- **Producers** that consume this library: [mcp-content-pipeline](https://github.com/berkayildi/mcp-content-pipeline) and this repo itself (dogfoods its own engine on a self-defined dataset)
-- **Data layer**: each producer writes benchmark JSON to [llm-benchmarks](https://github.com/berkayildi/llm-benchmarks)
-- **Visualization**: [LLMShot](https://github.com/berkayildi/llmshot) renders all three domains live at [llmshot.vercel.app](https://llmshot.vercel.app)
-
-This separation — engine here, golden datasets in the consuming repos, data and dashboard in dedicated public repos — means each producer defines its own quality bar without forking the engine.
 
 ---
 
@@ -201,8 +189,6 @@ Threshold check:
   max_cost_per_query <= 0.01: PASS (actual: $0.0035)
 
 Overall: PASS
-
-> Full benchmark across 8 models lives at https://llmshot.vercel.app (Eval Gates dataset).
 ```
 
 ---
@@ -447,8 +433,7 @@ jobs:
 
 mcp-llm-eval's own dataset (`eval/dataset.json`) dogfoods the
 evaluation engine across 8 models, 20 questions, 3 categories
-(factual, reasoning, summarization). The results feed into
-[LLMShot](https://llmshot.vercel.app) as the Eval Gates benchmark.
+(factual, reasoning, summarization).
 
 Create a `.env` file in the project root with API keys for all
 providers:
@@ -463,14 +448,9 @@ Then run:
 
 ```bash
 make benchmark        # Run eval against all 8 models
-make benchmark-copy   # Copy results to llm-benchmarks repo
 ```
 
-Results are written to `eval/results/` (gitignored). The benchmark
-output feeds into [LLMShot](https://llmshot.vercel.app) via the
-[llm-benchmarks](https://github.com/berkayildi/llm-benchmarks) repo
-at `text-generation/eval-gates-summary.json` and
-`text-generation/eval-gates-benchmark.json`.
+Results are written to `eval/results/` (gitignored).
 
 ---
 
